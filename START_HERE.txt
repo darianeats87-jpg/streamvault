@@ -1,0 +1,11 @@
+STREAMVAULT RAILWAY GUIDE
+
+1. Make a GitHub account.
+2. Create a new repository.
+3. Upload all files.
+4. Make a Railway account.
+5. Click New Project -> Deploy from GitHub Repo.
+6. Select your repo.
+7. Add PostgreSQL service in Railway.
+8. Copy DATABASE_URL into Variables.
+9. Deploy.

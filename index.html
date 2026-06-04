@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StreamVault</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#08090f; --surface:#0e1018; --card:#13161f; --card2:#1a1e2b;
+  --border:#1f2436; --accent:#3b82f6; --accent2:#60a5fa; --accent3:#1d4ed8;
+  --glow:rgba(59,130,246,0.35); --gold:#fbbf24; --text:#eef0f8; --muted:#6b7394;
+  --radius:10px; --danger:#ef4444;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* ── NAV ── */
+nav{position:sticky;top:0;z-index:100;background:rgba(8,9,15,0.96);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 28px;height:60px;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;color:var(--accent);
+  text-shadow:0 0 28px var(--glow);cursor:pointer;flex-shrink:0;user-select:none;}
+.logo span{color:var(--text);}
+.nav-tabs{display:flex;gap:3px;}
+.nav-tab{background:none;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;
+  font-size:13px;font-weight:500;padding:6px 14px;border-radius:6px;cursor:pointer;transition:all .18s;}
+.nav-tab:hover{color:var(--text);background:rgba(59,130,246,0.1);}
+.nav-tab.active{color:#fff;background:var(--accent);}
+.search-wrap{flex:1;max-width:440px;margin-left:auto;position:relative;}
+.search-wrap input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 36px;outline:none;transition:all .2s;}
+.search-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow);}
+.search-wrap input::placeholder{color:var(--muted);}
+.s-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none;}
+.s-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:17px;display:none;line-height:1;}
+.s-clear:hover{color:var(--text);}
+/* Auth nav buttons */
+.nav-auth{display:flex;gap:8px;flex-shrink:0;}
+.btn-sm{background:none;border:1px solid var(--border);color:var(--muted);font-family:'DM Sans',sans-serif;
+  font-size:12px;font-weight:500;padding:5px 14px;border-radius:6px;cursor:pointer;transition:all .18s;white-space:nowrap;}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent);}
+.btn-sm.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn-sm.primary:hover{background:var(--accent2);}
+.user-chip{display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 10px;border-radius:8px;
+  border:1px solid var(--border);transition:all .18s;flex-shrink:0;}
+.user-chip:hover{border-color:var(--accent);background:rgba(59,130,246,0.08);}
+.user-avatar{width:26px;height:26px;border-radius:50%;background:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+.user-name{font-size:13px;font-weight:500;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ── AUTH MODAL ── */
+#authModal{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.88);
+  backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:20px;}
+#authModal.open{display:flex;}
+.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  width:100%;max-width:400px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,0.8);}
+.auth-head{padding:24px 24px 0;display:flex;justify-content:space-between;align-items:flex-start;}
+.auth-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1.5px;}
+.auth-close{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;padding:4px;}
+.auth-close:hover{color:var(--text);}
+.auth-tabs{display:flex;border-bottom:1px solid var(--border);margin:16px 24px 0;gap:0;}
+.auth-tab{flex:1;background:none;border:none;border-bottom:2px solid transparent;
+  color:var(--muted);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;
+  padding:8px 0;cursor:pointer;transition:all .18s;margin-bottom:-1px;}
+.auth-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.auth-form{padding:24px;}
+.form-group{margin-bottom:16px;}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.8px;margin-bottom:6px;}
+.form-input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 14px;
+  outline:none;transition:all .2s;}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow);}
+.form-error{color:var(--danger);font-size:12px;margin-top:4px;display:none;}
+.btn-full{width:100%;background:var(--accent);color:#fff;border:none;font-family:'DM Sans',sans-serif;
+  font-weight:600;font-size:14px;padding:11px;border-radius:8px;cursor:pointer;transition:all .2s;
+  box-shadow:0 4px 16px var(--glow);}
+.btn-full:hover{background:var(--accent2);}
+.btn-full:disabled{opacity:.5;cursor:not-allowed;}
+.auth-note{text-align:center;font-size:12px;color:var(--muted);margin-top:14px;}
+
+/* ── USER MENU ── */
+#userMenu{display:none;position:fixed;z-index:150;background:var(--card2);
+  border:1px solid var(--border);border-radius:10px;min-width:180px;
+  box-shadow:0 16px 48px rgba(0,0,0,0.7);overflow:hidden;}
+#userMenu.open{display:block;}
+.menu-item{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:13px;
+  color:var(--muted);cursor:pointer;transition:all .15s;border:none;background:none;width:100%;text-align:left;}
+.menu-item:hover{background:rgba(59,130,246,0.1);color:var(--text);}
+.menu-item.danger:hover{background:rgba(239,68,68,0.1);color:var(--danger);}
+.menu-divider{height:1px;background:var(--border);margin:4px 0;}
+
+/* ── HERO ── */
+#hero{position:relative;height:520px;display:flex;align-items:flex-end;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center 20%;filter:brightness(0.38);}
+.hero-vignette{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 0%,rgba(8,9,15,0.6) 35%,transparent 100%);}
+.hero-side{position:absolute;inset:0;background:linear-gradient(to right,rgba(8,9,15,0.85) 0%,transparent 55%);}
+.hero-content{position:relative;padding:44px 38px;max-width:600px;}
+.hero-badge{display:inline-flex;align-items:center;gap:5px;background:var(--accent);color:#fff;font-size:10px;
+  font-weight:700;letter-spacing:1.8px;text-transform:uppercase;padding:4px 10px;border-radius:4px;
+  margin-bottom:14px;box-shadow:0 0 16px var(--glow);}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,6vw,68px);line-height:.95;letter-spacing:1px;
+  margin-bottom:12px;text-shadow:0 2px 28px rgba(0,0,0,0.95);}
+.hero-meta{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:14px;flex-wrap:wrap;}
+.hero-rating{color:var(--gold);font-weight:600;}
+.hero-overview{font-size:14px;line-height:1.65;color:#b0b8d4;max-width:460px;margin-bottom:24px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap;}
+.btn-watch{background:var(--accent);color:#fff;border:none;font-family:'DM Sans',sans-serif;font-weight:600;
+  font-size:14px;padding:11px 26px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:7px;
+  transition:all .2s;box-shadow:0 4px 20px var(--glow);}
+.btn-watch:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 8px 28px var(--glow);}
+.btn-ghost{background:rgba(255,255,255,0.08);color:var(--text);border:1px solid rgba(255,255,255,0.15);
+  backdrop-filter:blur(8px);font-family:'DM Sans',sans-serif;font-weight:500;font-size:14px;padding:11px 20px;
+  border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .2s;}
+.btn-ghost:hover{background:rgba(255,255,255,0.15);}
+
+/* ── MAIN ── */
+main{padding:28px 32px;}
+.section-hd{display:flex;align-items:center;margin-bottom:18px;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1.5px;
+  display:flex;align-items:center;gap:10px;}
+.section-title::before{content:'';width:4px;height:20px;background:var(--accent);border-radius:2px;
+  flex-shrink:0;box-shadow:0 0 8px var(--glow);}
+
+/* ── GRID ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:40px;}
+.card{background:var(--card);border-radius:var(--radius);overflow:hidden;cursor:pointer;position:relative;
+  transition:transform .22s,box-shadow .22s;border:1px solid transparent;}
+.card:hover{transform:translateY(-6px) scale(1.03);box-shadow:0 20px 50px rgba(0,0,0,0.8),0 0 0 1px var(--accent);z-index:2;}
+.card-poster{aspect-ratio:2/3;width:100%;object-fit:cover;display:block;background:var(--surface);}
+.card-no-poster{aspect-ratio:2/3;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:36px;}
+.card-body{padding:9px 11px 11px;}
+.card-title{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;}
+.card-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);}
+.card-stars{color:var(--gold);}
+.card-badge{position:absolute;top:7px;left:7px;background:var(--accent);color:#fff;font-size:9px;
+  font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:2px 7px;border-radius:4px;box-shadow:0 2px 8px var(--glow);}
+.card-progress-bar{position:absolute;bottom:0;left:0;height:3px;background:var(--accent);box-shadow:0 0 6px var(--glow);}
+/* watchlist heart button on card */
+.card-wl{position:absolute;top:7px;right:7px;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);
+  border:none;border-radius:50%;width:26px;height:26px;font-size:13px;cursor:pointer;
+  display:none;align-items:center;justify-content:center;transition:all .15s;color:#fff;}
+.card:hover .card-wl{display:flex;}
+.card-wl.saved{display:flex;color:var(--accent);}
+.card-wl:hover{background:rgba(59,130,246,0.4);}
+
+/* ── PLAYER MODAL ── */
+#modal{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.9);
+  backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:20px;}
+#modal.open{display:flex;}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  width:100%;max-width:1100px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,0.8),0 0 0 1px rgba(59,130,246,0.1);}
+.modal-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.modal-poster-thumb{width:42px;height:62px;border-radius:6px;object-fit:cover;background:var(--card);flex-shrink:0;}
+.modal-info{flex:1;min-width:0;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.modal-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.modal-progress-text{font-size:11px;color:var(--accent);margin-top:2px;display:none;}
+.btn-icon{background:var(--card);border:none;color:var(--muted);width:34px;height:34px;border-radius:7px;
+  font-size:15px;cursor:pointer;flex-shrink:0;transition:all .15s;display:flex;align-items:center;justify-content:center;}
+.btn-icon:hover{background:rgba(59,130,246,0.2);color:var(--accent);}
+.btn-icon.red:hover{background:rgba(239,68,68,0.2);color:var(--danger);}
+.btn-icon.wl-active{color:var(--accent);}
+
+/* TV controls */
+#tv-controls{display:none;padding:10px 16px;border-bottom:1px solid var(--border);
+  gap:10px;align-items:center;flex-shrink:0;flex-wrap:wrap;}
+#tv-controls.show{display:flex;}
+.ctrl-lbl{font-size:11px;color:var(--muted);white-space:nowrap;font-weight:600;text-transform:uppercase;letter-spacing:.8px;}
+.ctrl-sel{background:var(--card);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:13px;padding:5px 10px;border-radius:6px;cursor:pointer;outline:none;transition:border-color .2s;}
+.ctrl-sel:focus{border-color:var(--accent);}
+.ep-row{display:flex;flex-wrap:wrap;gap:5px;flex:1;max-height:72px;overflow-y:auto;}
+.ep-btn{background:var(--card2);border:1px solid var(--border);color:var(--muted);font-size:11px;font-weight:500;
+  padding:4px 9px;border-radius:5px;cursor:pointer;transition:all .15s;position:relative;flex-shrink:0;}
+.ep-btn:hover{border-color:var(--accent);color:var(--text);}
+.ep-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 10px var(--glow);}
+.ep-btn.watched::after{content:'✓';position:absolute;top:-4px;right:-4px;background:var(--accent3);color:#fff;
+  font-size:8px;width:12px;height:12px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+
+/* player */
+.player-wrap{flex:1;min-height:0;position:relative;background:#000;}
+.player-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:none;display:block;}
+.player-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;background:#000;z-index:2;transition:opacity .4s;}
+.player-loading.gone{opacity:0;pointer-events:none;}
+.spin{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .65s linear infinite;}
+.load-txt{font-size:13px;color:var(--muted);}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── WATCHLIST / HISTORY PAGE ── */
+#extra-page{display:none;}
+#extra-page.open{display:block;}
+.page-hd{margin-bottom:22px;}
+.page-hd h2{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1.5px;}
+.page-hd p{color:var(--muted);font-size:13px;margin-top:4px;}
+.history-list{display:flex;flex-direction:column;gap:10px;margin-bottom:40px;}
+.history-item{background:var(--card);border:1px solid var(--border);border-radius:10px;
+  display:flex;align-items:center;gap:14px;padding:12px;cursor:pointer;transition:all .18s;}
+.history-item:hover{border-color:var(--accent);background:var(--card2);}
+.hi-poster{width:44px;height:64px;border-radius:6px;object-fit:cover;background:var(--surface);flex-shrink:0;}
+.hi-info{flex:1;min-width:0;}
+.hi-title{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hi-sub{font-size:12px;color:var(--muted);margin-top:3px;}
+.hi-progress{height:3px;background:var(--border);border-radius:2px;margin-top:8px;overflow:hidden;}
+.hi-progress-bar{height:100%;background:var(--accent);border-radius:2px;}
+.hi-del{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:6px;transition:color .15s;flex-shrink:0;}
+.hi-del:hover{color:var(--danger);}
+
+/* search page */
+#search-page{display:none;}
+#search-page.open{display:block;}
+.search-hd{margin-bottom:22px;}
+.search-hd h2{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1.5px;}
+.search-hd p{color:var(--muted);font-size:13px;margin-top:3px;}
+
+/* ── FILTER BAR ── */
+#filterBar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 32px;position:sticky;top:60px;z-index:90;}
+.filter-inner{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;}
+.filter-group{display:flex;flex-direction:column;gap:4px;}
+.filter-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);}
+.filter-sel{background:var(--card);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:12px;padding:5px 10px;border-radius:6px;cursor:pointer;outline:none;transition:border-color .2s;min-width:110px;}
+.filter-sel:focus,.filter-sel:hover{border-color:var(--accent);}
+.filter-reset{background:none;border:1px solid var(--border);color:var(--muted);font-size:12px;
+  padding:5px 12px;border-radius:6px;cursor:pointer;transition:all .15s;align-self:flex-end;white-space:nowrap;}
+.filter-reset:hover{border-color:var(--danger);color:var(--danger);}
+.btn-loadmore{background:var(--card);border:1px solid var(--border);color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:10px 32px;
+  border-radius:8px;cursor:pointer;transition:all .2s;}
+.btn-loadmore:hover{background:var(--accent);border-color:var(--accent);box-shadow:0 0 16px var(--glow);}
+.btn-loadmore:disabled{opacity:.5;cursor:not-allowed;}
+@media(max-width:640px){
+  #filterBar{padding:8px 14px;}
+  .filter-sel{min-width:90px;font-size:11px;}
+}
+
+#home-page.hidden{display:none;}
+.spinner{width:32px;height:32px;margin:60px auto;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .65s linear infinite;display:block;}
+.empty{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty .ico{font-size:44px;margin-bottom:12px;}
+.empty p{font-size:14px;}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--border);
+  color:var(--text);padding:9px 20px;border-radius:8px;font-size:13px;z-index:500;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,0.6);}
+#toast.show{opacity:1;}
+
+#modal:-webkit-full-screen .modal-head,#modal:-webkit-full-screen #tv-controls,
+#modal:fullscreen .modal-head,#modal:fullscreen #tv-controls{display:none !important;}
+#modal:-webkit-full-screen .modal-box,#modal:fullscreen .modal-box{max-height:100vh;border-radius:0;}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+@media(max-width:640px){
+  nav{padding:0 12px;gap:8px;}
+  .nav-tabs{display:none;}
+  .nav-auth .btn-sm span{display:none;}
+  main{padding:14px;}
+  #hero{height:360px;}
+  .hero-content{padding:20px 14px;}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;}
+  #modal{padding:0;}
+  .modal-box{border-radius:0;max-height:100dvh;}
+}
+
+/* ── DETAIL MODAL ── */
+#detailModal{display:none;position:fixed;inset:0;z-index:250;background:rgba(0,0,0,0.92);
+  backdrop-filter:blur(14px);overflow-y:auto;padding:20px;align-items:flex-start;justify-content:center;}
+#detailModal.open{display:flex;}
+.detail-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  width:100%;max-width:900px;margin:auto;overflow:hidden;position:relative;
+  box-shadow:0 40px 100px rgba(0,0,0,0.9),0 0 0 1px rgba(59,130,246,0.12);}
+.detail-close{position:absolute;top:14px;right:14px;z-index:10;background:rgba(0,0,0,0.6);
+  backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.15);color:#fff;
+  width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.detail-close:hover{background:var(--danger);border-color:var(--danger);}
+
+/* backdrop */
+.detail-backdrop{position:relative;width:100%;height:340px;overflow:hidden;background:#000;flex-shrink:0;}
+.detail-backdrop-img{position:absolute;inset:0;background-size:cover;background-position:center 20%;
+  filter:brightness(0.7);transition:opacity .5s;}
+.detail-backdrop-grad{position:absolute;inset:0;
+  background:linear-gradient(to bottom,rgba(8,9,15,0) 30%,var(--surface) 100%);}
+.detail-trailer-frame{position:absolute;inset:0;width:100%;height:100%;border:none;z-index:3;}
+.trailer-play-btn{position:absolute;bottom:20px;left:20px;z-index:4;
+  background:rgba(255,255,255,0.15);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.3);
+  color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;
+  padding:10px 22px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:8px;
+  transition:all .2s;}
+.trailer-play-btn:hover{background:var(--accent);border-color:var(--accent);box-shadow:0 0 20px var(--glow);}
+.trailer-play-icon{font-size:16px;}
+.trailer-stop-btn{position:absolute;top:14px;left:14px;z-index:5;background:rgba(0,0,0,0.7);
+  border:1px solid rgba(255,255,255,0.2);color:#fff;font-size:12px;padding:6px 14px;
+  border-radius:6px;cursor:pointer;transition:all .15s;}
+.trailer-stop-btn:hover{background:rgba(239,68,68,0.7);}
+
+/* content */
+.detail-content{display:flex;gap:24px;padding:0 28px 28px;}
+.detail-left{flex-shrink:0;margin-top:-80px;position:relative;z-index:2;}
+.detail-poster{width:140px;border-radius:10px;border:3px solid var(--border);
+  box-shadow:0 8px 32px rgba(0,0,0,0.8);display:block;background:var(--card);}
+.detail-right{flex:1;min-width:0;padding-top:14px;}
+.detail-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(26px,4vw,42px);
+  letter-spacing:1px;line-height:1;margin-bottom:6px;}
+.detail-tagline{font-size:13px;color:var(--muted);font-style:italic;margin-bottom:12px;}
+.detail-meta{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--muted);margin-bottom:12px;align-items:center;}
+.detail-meta-pill{background:var(--card);border:1px solid var(--border);padding:3px 10px;
+  border-radius:20px;font-size:12px;white-space:nowrap;}
+.detail-meta-pill.gold{border-color:var(--gold);color:var(--gold);}
+.detail-meta-pill.blue{border-color:var(--accent);color:var(--accent);}
+.detail-genres{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.genre-tag{background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.25);color:var(--accent2);
+  font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;}
+.detail-overview{font-size:14px;line-height:1.7;color:#c0c8e0;margin-bottom:18px;}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+.detail-section-title{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1.5px;
+  color:var(--muted);margin-bottom:10px;}
+.detail-cast{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;}
+.detail-cast::-webkit-scrollbar{height:3px;}
+.cast-card{flex-shrink:0;text-align:center;width:70px;}
+.cast-avatar{width:60px;height:60px;border-radius:50%;object-fit:cover;background:var(--card);
+  border:2px solid var(--border);display:block;margin:0 auto 5px;}
+.cast-name{font-size:10px;font-weight:600;color:var(--text);line-height:1.2;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cast-char{font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* card hover — show info button */
+.card-info-btn{position:absolute;bottom:44px;right:7px;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);
+  border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:50%;width:28px;height:28px;
+  font-size:13px;cursor:pointer;display:none;align-items:center;justify-content:center;transition:all .15s;}
+.card:hover .card-info-btn{display:flex;}
+.card-info-btn:hover{background:var(--accent);border-color:var(--accent);}
+
+@media(max-width:640px){
+  #detailModal{padding:0;}
+  .detail-box{border-radius:0;min-height:100dvh;}
+  .detail-content{flex-direction:column;padding:0 16px 24px;}
+  .detail-left{margin-top:-60px;}
+  .detail-poster{width:100px;}
+  .detail-backdrop{height:220px;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="goHome()">STREAM<span>VAULT</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tabMovie" onclick="setTab('movie')">Movies</button>
+    <button class="nav-tab" id="tabTv" onclick="setTab('tv')">TV Shows</button>
+    <button class="nav-tab" id="tabBrowse" onclick="openBrowse('movie')">Browse All</button>
+  </div>
+  <div class="search-wrap">
+    <span class="s-icon">🔍</span>
+    <input id="searchInput" type="text" placeholder="Search…" autocomplete="off"/>
+    <button class="s-clear" id="sClear" onclick="clearSearch()">×</button>
+  </div>
+  <div class="nav-auth" id="navAuth">
+    <button class="btn-sm" onclick="openAuth('login')">Sign In</button>
+    <button class="btn-sm primary" onclick="openAuth('register')">Sign Up</button>
+  </div>
+  <div class="user-chip" id="userChip" style="display:none" onclick="toggleUserMenu(event)">
+    <div class="user-avatar" id="userAvatar">?</div>
+    <span class="user-name" id="userName"></span>
+    <span style="color:var(--muted);font-size:10px;">▾</span>
+  </div>
+</nav>
+
+<!-- USER DROPDOWN MENU -->
+<div id="userMenu">
+  <button class="menu-item" onclick="showWatchlist()">📋 <span>My Watchlist</span></button>
+  <button class="menu-item" onclick="showHistory()">🕒 <span>Watch History</span></button>
+  <div class="menu-divider"></div>
+  <button class="menu-item danger" onclick="logout()">↩ <span>Sign Out</span></button>
+</div>
+
+<!-- HOME PAGE -->
+<div id="home-page">
+  <section id="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-vignette"></div>
+    <div class="hero-side"></div>
+    <div class="hero-content">
+      <div class="hero-badge">🔥 Trending Now</div>
+      <h1 class="hero-title" id="heroTitle">Loading…</h1>
+      <div class="hero-meta" id="heroMeta"></div>
+      <p class="hero-overview" id="heroOverview"></p>
+      <div class="hero-btns">
+        <button class="btn-watch" id="heroPlay">▶ Watch Now</button>
+        <button class="btn-ghost" id="heroWL" style="display:none">+ Watchlist</button>
+      </div>
+    </div>
+  </section>
+  <main>
+    <div class="section-hd"><div class="section-title" id="s1title">Trending Movies</div></div>
+    <div class="grid" id="g1"><div class="spinner"></div></div>
+    <div class="section-hd"><div class="section-title" id="s2title">Popular TV Shows</div></div>
+    <div class="grid" id="g2"><div class="spinner"></div></div>
+    <div class="section-hd"><div class="section-title" id="s3title">Top Rated</div></div>
+    <div class="grid" id="g3"><div class="spinner"></div></div>
+  </main>
+</div>
+
+<!-- SEARCH / BROWSE PAGE -->
+<div id="search-page">
+  <div id="filterBar">
+    <div class="filter-inner">
+      <div class="filter-group">
+        <label class="filter-lbl">Type</label>
+        <select class="filter-sel" id="fType" onchange="onFilterChange()">
+          <option value="multi">All</option>
+          <option value="movie">Movies</option>
+          <option value="tv">TV Shows</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-lbl">Genre</label>
+        <select class="filter-sel" id="fGenre" onchange="onFilterChange()">
+          <option value="">Any Genre</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-lbl">Sort By</label>
+        <select class="filter-sel" id="fSort" onchange="onFilterChange()">
+          <option value="popularity.desc">Most Popular</option>
+          <option value="vote_average.desc">Highest Rated</option>
+          <option value="primary_release_date.desc">Newest First</option>
+          <option value="primary_release_date.asc">Oldest First</option>
+          <option value="revenue.desc">Highest Revenue</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-lbl">Year</label>
+        <select class="filter-sel" id="fYear" onchange="onFilterChange()">
+          <option value="">Any Year</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-lbl">Min Rating</label>
+        <select class="filter-sel" id="fRating" onchange="onFilterChange()">
+          <option value="">Any</option>
+          <option value="9">9+</option>
+          <option value="8">8+</option>
+          <option value="7">7+</option>
+          <option value="6">6+</option>
+          <option value="5">5+</option>
+        </select>
+      </div>
+      <button class="filter-reset" onclick="resetFilters()">&#x2715; Reset</button>
+    </div>
+  </div>
+  <main>
+    <div class="search-hd"><h2 id="searchHeading">Browse</h2><p id="searchCount"></p></div>
+    <div class="grid" id="searchResults"></div>
+    <div id="loadMoreWrap" style="text-align:center;padding:20px 0;display:none;">
+      <button class="btn-loadmore" id="loadMoreBtn" onclick="loadNextPage()">Load More</button>
+    </div>
+    <div id="scrollSentinel" style="height:1px;"></div>
+  </main>
+</div>
+
+<!-- WATCHLIST / HISTORY PAGE -->
+<div id="extra-page">
+  <main>
+    <div class="page-hd">
+      <h2 id="extraTitle">My Watchlist</h2>
+      <p id="extraSub"></p>
+    </div>
+    <div id="extraContent"></div>
+  </main>
+</div>
+
+<!-- PLAYER MODAL -->
+<div id="modal">
+  <div class="modal-box" id="modalBox">
+    <div class="modal-head">
+      <img class="modal-poster-thumb" id="mPoster" src="" alt=""/>
+      <div class="modal-info">
+        <div class="modal-title" id="mTitle">Loading…</div>
+        <div class="modal-sub" id="mSub"></div>
+        <div class="modal-progress-text" id="mProgress"></div>
+      </div>
+      <button class="btn-icon" id="btnWL" title="Add to Watchlist" onclick="toggleWatchlistModal()">🔖</button>
+      <button class="btn-icon" title="Fullscreen (F)" onclick="toggleFullscreen()">⛶</button>
+      <button class="btn-icon" title="Open in new tab" onclick="openInTab()">⤢</button>
+      <button class="btn-icon red" onclick="closeModal()">✕</button>
+    </div>
+    <div id="tv-controls">
+      <span class="ctrl-lbl">Season</span>
+      <select class="ctrl-sel" id="seasonSel" onchange="onSeasonChange()"></select>
+      <span class="ctrl-lbl">Episode</span>
+      <div class="ep-row" id="epRow"></div>
+    </div>
+    <div class="player-wrap">
+      <div class="player-loading" id="playerLoading">
+        <div class="spin"></div>
+        <div class="load-txt" id="loadTxt">Loading player…</div>
+      </div>
+      <iframe id="playerFrame"
+        allowfullscreen="true"
+        allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write"
+        referrerpolicy="origin"
+        scrolling="no">
+      </iframe>
+    </div>
+  </div>
+</div>
+
+
+<!-- DETAIL MODAL (info card with trailer, cast, etc) -->
+<div id="detailModal">
+  <div class="detail-box" id="detailBox">
+    <button class="detail-close" onclick="closeDetail()">✕</button>
+    <!-- Backdrop / trailer area -->
+    <div class="detail-backdrop" id="detailBackdrop">
+      <div class="detail-backdrop-img" id="detailBackdropImg"></div>
+      <div class="detail-backdrop-grad"></div>
+      <iframe class="detail-trailer-frame" id="detailTrailerFrame" allowfullscreen
+        allow="autoplay; encrypted-media" style="display:none"></iframe>
+      <button class="trailer-play-btn" id="trailerPlayBtn" onclick="playTrailer()" style="display:none">
+        <span class="trailer-play-icon">▶</span> Watch Trailer
+      </button>
+      <button class="trailer-stop-btn" id="trailerStopBtn" onclick="stopTrailer()" style="display:none">✕ Close Trailer</button>
+    </div>
+    <!-- Content -->
+    <div class="detail-content">
+      <div class="detail-left">
+        <img class="detail-poster" id="detailPoster" src="" alt=""/>
+      </div>
+      <div class="detail-right">
+        <div class="detail-title" id="detailTitle"></div>
+        <div class="detail-tagline" id="detailTagline"></div>
+        <div class="detail-meta" id="detailMeta"></div>
+        <div class="detail-genres" id="detailGenres"></div>
+        <div class="detail-overview" id="detailOverview"></div>
+        <div class="detail-actions">
+          <button class="btn-watch" id="detailWatchBtn">▶ Watch Now</button>
+          <button class="btn-ghost" id="detailWLBtn" onclick="toggleDetailWL()">🔖 Watchlist</button>
+          <button class="btn-ghost" id="detailTrailerBtnSmall" onclick="playTrailer()" style="display:none">🎬 Trailer</button>
+        </div>
+        <div class="detail-cast-section" id="detailCastSection" style="display:none">
+          <div class="detail-section-title">Cast</div>
+          <div class="detail-cast" id="detailCast"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="authModal">
+  <div class="auth-box">
+    <div class="auth-head">
+      <div class="auth-title" id="authTitle">Sign In</div>
+      <button class="auth-close" onclick="closeAuth()">✕</button>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Sign Up</button>
+    </div>
+    <!-- Login form -->
+    <div id="loginForm" class="auth-form">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="loginEmail" type="email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <div class="form-error" id="loginError"></div>
+      <button class="btn-full" id="loginBtn" onclick="doLogin()">Sign In</button>
+    </div>
+    <!-- Register form -->
+    <div id="registerForm" class="auth-form" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" id="regUsername" type="text" placeholder="CoolUser123" autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="regEmail" type="email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="regPass" type="password" placeholder="Min 6 characters" autocomplete="new-password"/>
+      </div>
+      <div class="form-error" id="regError"></div>
+      <button class="btn-full" id="regBtn" onclick="doRegister()">Create Account</button>
+      <p class="auth-note">Free forever. No credit card needed.</p>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════
+// Backend URL — change to your server address when deployed
+const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? `http://${window.location.hostname}:3001`
+  : ''; // empty = same origin (when frontend is served by the backend)
+
+const IMG_W300 = 'https://image.tmdb.org/t/p/w300';
+const IMG_ORIG = 'https://image.tmdb.org/t/p/original';
+const IMG_W92  = 'https://image.tmdb.org/t/p/w92';
+const VK       = 'https://www.vidking.net/embed';
+const VK_COLOR = '3b82f6';
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let currentItem      = null;
+let currentSeason    = 1;
+let currentEp        = 1;
+let currentPlayerURL = '';
+let activeTab        = 'movie';
+let searchTimer      = null;
+let authUser         = null;   // logged-in user object
+let watchlistCache   = new Set(); // "movie-123" or "tv-456"
+let currentModalItem = null;   // for watchlist toggle in modal
+let progressFlushTimer = null;
+
+// ═══════════════════════════════════════════════════
+// API HELPERS
+// ═══════════════════════════════════════════════════
+function getToken() { return localStorage.getItem('sv_token'); }
+
+async function apiFetch(path, opts={}) {
+  const token = getToken();
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers||{}) };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  const r = await fetch(API + path, { ...opts, headers });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(data.error || 'Request failed'), { status: r.status, data });
+  return data;
+}
+
+// TMDB via our backend proxy (keeps API key server-side)
+async function tmdb(path, params={}) {
+  const u = new URL(API + '/api/tmdb' + path, window.location.href);
+  for (const [k,v] of Object.entries(params)) u.searchParams.set(k,v);
+  const headers = {};
+  const token = getToken();
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  const r = await fetch(u.toString(), { headers });
+  if (!r.ok) throw new Error('TMDB ' + r.status);
+  return r.json();
+}
+
+// ═══════════════════════════════════════════════════
+// AUTH — INIT
+// ═══════════════════════════════════════════════════
+async function initAuth() {
+  const token = getToken();
+  if (!token) return;
+  try {
+    authUser = await apiFetch('/api/auth/me');
+    renderUserNav();
+    await loadWatchlistCache();
+  } catch(e) {
+    if (e.status === 401) { localStorage.removeItem('sv_token'); authUser = null; }
+  }
+}
+
+function renderUserNav() {
+  if (authUser) {
+    document.getElementById('navAuth').style.display = 'none';
+    const chip = document.getElementById('userChip');
+    chip.style.display = 'flex';
+    document.getElementById('userName').textContent = authUser.username;
+    document.getElementById('userAvatar').textContent = authUser.username[0].toUpperCase();
+    // Show hero watchlist button
+    document.getElementById('heroWL').style.display = '';
+  } else {
+    document.getElementById('navAuth').style.display = 'flex';
+    document.getElementById('userChip').style.display = 'none';
+    document.getElementById('heroWL').style.display = 'none';
+  }
+}
+
+async function loadWatchlistCache() {
+  if (!authUser) return;
+  try {
+    const items = await apiFetch('/api/watchlist');
+    watchlistCache = new Set(items.map(i => `${i.media_type}-${i.tmdb_id}`));
+    // Re-render any visible watchlist buttons
+    document.querySelectorAll('.card-wl').forEach(btn => {
+      const key = btn.dataset.key;
+      btn.classList.toggle('saved', watchlistCache.has(key));
+      btn.textContent = watchlistCache.has(key) ? '♥' : '♡';
+    });
+  } catch(_) {}
+}
+
+// ═══════════════════════════════════════════════════
+// AUTH MODAL
+// ═══════════════════════════════════════════════════
+function openAuth(tab='login') {
+  switchAuthTab(tab);
+  document.getElementById('authModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => {
+    const el = tab === 'login'
+      ? document.getElementById('loginEmail')
+      : document.getElementById('regUsername');
+    el && el.focus();
+  }, 100);
+}
+
+function closeAuth() {
+  document.getElementById('authModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function switchAuthTab(tab) {
+  document.getElementById('tabLogin').classList.toggle('active', tab==='login');
+  document.getElementById('tabRegister').classList.toggle('active', tab==='register');
+  document.getElementById('loginForm').style.display    = tab==='login'    ? '' : 'none';
+  document.getElementById('registerForm').style.display = tab==='register' ? '' : 'none';
+  document.getElementById('loginError').style.display   = 'none';
+  document.getElementById('regError').style.display     = 'none';
+}
+
+async function doLogin() {
+  const email    = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const errEl    = document.getElementById('loginError');
+  const btn      = document.getElementById('loginBtn');
+  errEl.style.display = 'none';
+  if (!email || !password) { errEl.textContent='Fill in all fields'; errEl.style.display='block'; return; }
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  try {
+    const data = await apiFetch('/api/auth/login', { method:'POST', body: JSON.stringify({ email, password }) });
+    localStorage.setItem('sv_token', data.token);
+    authUser = data.user;
+    renderUserNav();
+    await loadWatchlistCache();
+    closeAuth();
+    toast(`👋 Welcome back, ${authUser.username}!`);
+  } catch(e) {
+    errEl.textContent = e.data?.error || 'Login failed';
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign In';
+  }
+}
+
+async function doRegister() {
+  const username = document.getElementById('regUsername').value.trim();
+  const email    = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPass').value;
+  const errEl    = document.getElementById('regError');
+  const btn      = document.getElementById('regBtn');
+  errEl.style.display = 'none';
+  if (!username||!email||!password) { errEl.textContent='Fill in all fields'; errEl.style.display='block'; return; }
+  btn.disabled = true; btn.textContent = 'Creating account…';
+  try {
+    const data = await apiFetch('/api/auth/register', { method:'POST', body: JSON.stringify({ username, email, password }) });
+    localStorage.setItem('sv_token', data.token);
+    authUser = data.user;
+    renderUserNav();
+    closeAuth();
+    toast(`🎉 Account created! Welcome, ${authUser.username}!`);
+  } catch(e) {
+    errEl.textContent = e.data?.error || 'Registration failed';
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Create Account';
+  }
+}
+
+function logout() {
+  localStorage.removeItem('sv_token');
+  authUser = null;
+  watchlistCache = new Set();
+  renderUserNav();
+  closeUserMenu();
+  goHome();
+  toast('Signed out.');
+}
+
+// ═══════════════════════════════════════════════════
+// USER MENU DROPDOWN
+// ═══════════════════════════════════════════════════
+function toggleUserMenu(e) {
+  e.stopPropagation();
+  const menu = document.getElementById('userMenu');
+  const chip = document.getElementById('userChip');
+  const rect = chip.getBoundingClientRect();
+  menu.style.top  = (rect.bottom + 6) + 'px';
+  menu.style.right = (window.innerWidth - rect.right) + 'px';
+  menu.classList.toggle('open');
+}
+function closeUserMenu() { document.getElementById('userMenu').classList.remove('open'); }
+document.addEventListener('click', () => closeUserMenu());
+
+// ═══════════════════════════════════════════════════
+// WATCHLIST
+// ═══════════════════════════════════════════════════
+async function toggleWatchlist(id, type, title, poster, year, rating, btnEl) {
+  if (!authUser) { openAuth('login'); return; }
+  const key = `${type}-${id}`;
+  const inList = watchlistCache.has(key);
+  try {
+    if (inList) {
+      await apiFetch(`/api/watchlist/${id}/${type}`, { method:'DELETE' });
+      watchlistCache.delete(key);
+      toast('Removed from watchlist');
+    } else {
+      await apiFetch('/api/watchlist', { method:'POST',
+        body: JSON.stringify({ tmdb_id:id, media_type:type, title, poster, year, rating }) });
+      watchlistCache.add(key);
+      toast('Added to watchlist ✓');
+    }
+    // Update all buttons with this key
+    document.querySelectorAll(`.card-wl[data-key="${key}"]`).forEach(b => {
+      b.classList.toggle('saved', watchlistCache.has(key));
+      b.textContent = watchlistCache.has(key) ? '♥' : '♡';
+    });
+    // Update modal button
+    const modalBtn = document.getElementById('btnWL');
+    if (currentModalItem && `${currentModalItem.type}-${currentModalItem.id}` === key) {
+      modalBtn.classList.toggle('wl-active', watchlistCache.has(key));
+      modalBtn.title = watchlistCache.has(key) ? 'Remove from Watchlist' : 'Add to Watchlist';
+    }
+  } catch(e) { toast('Error updating watchlist'); }
+}
+
+async function toggleWatchlistModal() {
+  if (!currentModalItem) return;
+  const { id, type, data } = currentModalItem;
+  const title  = data.title||data.name||'';
+  const poster = data.poster_path ? `/t/p/w300${data.poster_path}` : null;
+  const year   = (data.release_date||data.first_air_date||'').slice(0,4);
+  const rating = data.vote_average||null;
+  await toggleWatchlist(id, type, title, poster, year, rating, null);
+}
+
+// ═══════════════════════════════════════════════════
+// WATCH HISTORY (server-side)
+// ═══════════════════════════════════════════════════
+let pendingProgress = null;
+
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'string') return;
+  let msg;
+  try { msg = JSON.parse(e.data); } catch{ return; }
+  if (msg.type !== 'PLAYER_EVENT' || !msg.data) return;
+  const d = msg.data;
+
+  // Update modal progress display
+  if (d.event === 'timeupdate' && d.duration > 0) {
+    const el = document.getElementById('mProgress');
+    el.style.display = 'block';
+    el.textContent = `▶ ${Math.round(d.progress)}% · ${fmt(d.currentTime)} / ${fmt(d.duration)}`;
+    // Mark episode watched
+    if (d.mediaType === 'tv' && d.progress > 80) {
+      const btn = document.querySelector(`.ep-btn[data-ep="${d.episode}"]`);
+      if (btn) btn.classList.add('watched');
+    }
+  }
+
+  // Save progress — debounced, only if logged in
+  if (authUser && currentItem && (d.event === 'timeupdate' || d.event === 'pause' || d.event === 'ended')) {
+    pendingProgress = {
+      tmdb_id:    currentItem.id,
+      media_type: currentItem.type,
+      title:      currentItem.data?.title || currentItem.data?.name || '',
+      poster:     currentItem.data?.poster_path ? `/t/p/w92${currentItem.data.poster_path}` : null,
+      season:     d.season    || null,
+      episode:    d.episode   || null,
+      progress:   d.progress  || 0,
+      timestamp_s:d.currentTime || 0,
+      duration_s: d.duration  || 0,
+    };
+    clearTimeout(progressFlushTimer);
+    progressFlushTimer = setTimeout(flushProgress, d.event === 'pause' || d.event === 'ended' ? 0 : 10000);
+  }
+});
+
+async function flushProgress() {
+  if (!pendingProgress || !authUser) return;
+  const p = pendingProgress;
+  pendingProgress = null;
+  try { await apiFetch('/api/history/progress', { method:'POST', body: JSON.stringify(p) }); } catch(_){}
+}
+
+async function getSaved(id, type, season, ep) {
+  if (!authUser) return null;
+  try {
+    let path = `/api/history/progress/${id}/${type}`;
+    if (season && ep) path += `?season=${season}&episode=${ep}`;
+    const data = await apiFetch(path);
+    return data;
+  } catch(_) { return null; }
+}
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+function fmt(s) {
+  if (!s) return '0:00';
+  const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=Math.floor(s%60);
+  return h?`${h}:${pad(m)}:${pad(ss)}`:`${m}:${pad(ss)}`;
+}
+function pad(n){ return String(n).padStart(2,'0'); }
+
+function vkURL(type, id, season, ep, saved) {
+  const base = type==='movie' ? `${VK}/movie/${id}` : `${VK}/tv/${id}/${season}/${ep}`;
+  let q = `color=${VK_COLOR}&autoPlay=true`;
+  if (type==='tv') q += '&nextEpisode=true&episodeSelector=true';
+  if (saved && saved.timestamp_s > 10) q += `&progress=${Math.floor(saved.timestamp_s)}`;
+  return `${base}?${q}`;
+}
+
+// ═══════════════════════════════════════════════════
+// CARDS
+// ═══════════════════════════════════════════════════
+function cardHTML(item, type) {
+  const id    = item.id;
+  const title = (item.title||item.name||'Unknown').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const year  = (item.release_date||item.first_air_date||'').slice(0,4);
+  const stars = item.vote_average ? item.vote_average.toFixed(1) : '—';
+  const poster = item.poster_path
+    ? `<img class="card-poster" src="${IMG_W300}${item.poster_path}" alt="${title}" loading="lazy"/>`
+    : `<div class="card-no-poster">🎬</div>`;
+  const badge = type==='tv' ? `<span class="card-badge">TV</span>` : '';
+  const key   = `${type}-${id}`;
+  const saved = watchlistCache.has(key);
+  const wlBtn = `<button class="card-wl ${saved?'saved':''}" data-key="${key}"
+    onclick="event.stopPropagation();toggleWatchlist(${id},'${type}','${title}',
+      '${item.poster_path||''}','${year}',${item.vote_average||0},this)">${saved?'♥':'♡'}</button>`;
+  const infoBtn = `<button class="card-info-btn" title="More info"
+    onclick="event.stopPropagation();openDetail(${id},'${type}')">ℹ</button>`;
+  return `<div class="card" onclick="openPlayer(${id},'${type}')">
+    ${badge}${poster}${wlBtn}${infoBtn}
+    <div class="card-body">
+      <div class="card-title">${title}</div>
+      <div class="card-meta"><span>${year}</span><span class="card-stars">⭐ ${stars}</span></div>
+    </div>
+  </div>`;
+}
+
+function renderGrid(id, items, type) {
+  const el = document.getElementById(id);
+  if (!items||!items.length) { el.innerHTML='<div class="empty"><div class="ico">🎬</div><p>Nothing here.</p></div>'; return; }
+  el.innerHTML = items.map(i => cardHTML(i, type)).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// HERO
+// ═══════════════════════════════════════════════════
+function renderHero(item, type) {
+  const title  = item.title||item.name||'';
+  const year   = (item.release_date||item.first_air_date||'').slice(0,4);
+  const stars  = item.vote_average ? item.vote_average.toFixed(1) : '—';
+  const genres = (item.genres||[]).map(g=>g.name).join(' · ');
+  const runtime= item.runtime ? `${item.runtime}m` : item.number_of_seasons ? `${item.number_of_seasons} seasons` : '';
+  const bg     = item.backdrop_path ? `url(${IMG_ORIG}${item.backdrop_path})` : '';
+  document.getElementById('heroBg').style.backgroundImage = bg;
+  document.getElementById('heroTitle').textContent = title;
+  document.getElementById('heroOverview').textContent = item.overview||'';
+  document.getElementById('heroMeta').innerHTML =
+    `<span class="hero-rating">⭐ ${stars}</span><span>${year}</span>${runtime?`<span>${runtime}</span>`:''}${genres?`<span>${genres}</span>`:''}`;
+  document.getElementById('heroPlay').onclick = ()=>openPlayer(item.id, type);
+  const wlBtn = document.getElementById('heroWL');
+  wlBtn.onclick = ()=> toggleWatchlist(item.id, type, title, item.poster_path||'', year, item.vote_average||0, wlBtn);
+}
+
+// ═══════════════════════════════════════════════════
+// HOME LOAD
+// ═══════════════════════════════════════════════════
+async function loadHome() {
+  document.getElementById('s1title').textContent = 'Trending Movies';
+  document.getElementById('s2title').textContent = 'Popular TV Shows';
+  document.getElementById('s3title').textContent = 'Top Rated Movies';
+  try {
+    const [trending, tv, topR] = await Promise.all([
+      tmdb('/trending/movie/week'),
+      tmdb('/tv/popular'),
+      tmdb('/movie/top_rated'),
+    ]);
+    const movies = trending.results||[];
+    renderGrid('g1', movies.slice(0,18), 'movie');
+    renderGrid('g2', (tv.results||[]).slice(0,18), 'tv');
+    renderGrid('g3', (topR.results||[]).slice(0,18), 'movie');
+    if (movies.length) tmdb(`/movie/${movies[0].id}`).then(f=>renderHero(f,'movie'));
+  } catch(err) { console.error(err); toast('⚠️ Failed to load content.'); }
+}
+
+async function loadTVHome() {
+  document.getElementById('s1title').textContent = 'Trending TV Shows';
+  document.getElementById('s2title').textContent = 'Top Rated Shows';
+  document.getElementById('s3title').textContent = 'Currently Airing';
+  ['g1','g2','g3'].forEach(id => document.getElementById(id).innerHTML='<div class="spinner"></div>');
+  try {
+    const [trending, topR, airing] = await Promise.all([
+      tmdb('/trending/tv/week'),
+      tmdb('/tv/top_rated'),
+      tmdb('/tv/on_the_air'),
+    ]);
+    const shows = trending.results||[];
+    renderGrid('g1', shows.slice(0,18), 'tv');
+    renderGrid('g2', (topR.results||[]).slice(0,18), 'tv');
+    renderGrid('g3', (airing.results||[]).slice(0,18), 'tv');
+    if (shows.length) tmdb(`/tv/${shows[0].id}`).then(f=>renderHero(f,'tv'));
+  } catch(err) { console.error(err); toast('⚠️ Failed to load.'); }
+}
+
+// ═══════════════════════════════════════════════════
+// OPEN PLAYER
+// ═══════════════════════════════════════════════════
+async function openPlayer(id, type) {
+  document.getElementById('mTitle').textContent = 'Loading…';
+  document.getElementById('mSub').textContent   = '';
+  document.getElementById('mProgress').style.display = 'none';
+  document.getElementById('mPoster').src        = '';
+  document.getElementById('tv-controls').classList.remove('show');
+  document.getElementById('playerLoading').classList.remove('gone');
+  document.getElementById('loadTxt').textContent = 'Loading…';
+  document.getElementById('playerFrame').src     = 'about:blank';
+  document.getElementById('btnWL').classList.remove('wl-active');
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  try {
+    const data = await tmdb(`/${type}/${id}`);
+    currentItem = currentModalItem = { id, type, data };
+    currentSeason=1; currentEp=1;
+
+    const title  = data.title||data.name||'';
+    const year   = (data.release_date||data.first_air_date||'').slice(0,4);
+    const stars  = data.vote_average ? data.vote_average.toFixed(1) : '—';
+    const genres = (data.genres||[]).map(g=>g.name).join(', ');
+    document.getElementById('mTitle').textContent = title;
+    document.getElementById('mPoster').src = data.poster_path ? `${IMG_W92}${data.poster_path}` : '';
+
+    // Watchlist button state
+    const key = `${type}-${id}`;
+    document.getElementById('btnWL').classList.toggle('wl-active', watchlistCache.has(key));
+
+    if (type === 'movie') {
+      const rt = data.runtime ? ` · ${data.runtime}m` : '';
+      document.getElementById('mSub').textContent = `${year} · ⭐ ${stars}${rt} · ${genres}`;
+      const saved = await getSaved(id, 'movie');
+      loadIframe(vkURL('movie', id, null, null, saved));
+    } else {
+      document.getElementById('mSub').textContent = `TV Series · ${year} · ⭐ ${stars} · ${genres}`;
+      const seasons = (data.seasons||[]).filter(s=>s.season_number>0);
+      if (!seasons.length) { toast('No seasons found'); closeModal(); return; }
+      const sel = document.getElementById('seasonSel');
+      sel.innerHTML = seasons.map(s=>`<option value="${s.season_number}">${s.name}</option>`).join('');
+      document.getElementById('tv-controls').classList.add('show');
+      await buildEpisodes(id, 1);
+    }
+    requestAutoFullscreen();
+  } catch(err) {
+    console.error('openPlayer:', err);
+    document.getElementById('mTitle').textContent = 'Failed to load';
+    document.getElementById('mSub').textContent   = 'Try again or open in new tab';
+    document.getElementById('playerLoading').classList.add('gone');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// EPISODES
+// ═══════════════════════════════════════════════════
+async function buildEpisodes(id, season) {
+  currentSeason = season;
+  document.getElementById('epRow').innerHTML =
+    '<span style="color:var(--muted);font-size:12px;padding:4px;">Loading…</span>';
+  try {
+    const data = await tmdb(`/tv/${id}/season/${season}`);
+    const eps  = data.episodes||[];
+    if (!eps.length) {
+      document.getElementById('epRow').innerHTML='<span style="color:var(--muted);font-size:12px;">No episodes</span>';
+      return;
+    }
+    // Load watched status from server
+    let watchedSet = new Set();
+    if (authUser) {
+      try {
+        const hist = await apiFetch(`/api/history/progress/${id}/tv?season=${season}&episode=1`);
+        // Load all episodes for this season
+        for (const ep of eps) {
+          const h = await apiFetch(`/api/history/progress/${id}/tv?season=${season}&episode=${ep.episode_number}`).catch(()=>null);
+          if (h && h.progress > 80) watchedSet.add(ep.episode_number);
+        }
+      } catch(_){}
+    }
+    document.getElementById('epRow').innerHTML = eps.map(ep => {
+      const watched = watchedSet.has(ep.episode_number) ? ' watched' : '';
+      return `<button class="ep-btn${watched}" data-ep="${ep.episode_number}"
+        title="E${ep.episode_number}${ep.name?' - '+ep.name:''}"
+        onclick="playEp(${ep.episode_number},this)">E${ep.episode_number}</button>`;
+    }).join('');
+    playEp(1, document.querySelector('.ep-btn'));
+  } catch(err) {
+    console.error('buildEpisodes:', err);
+    document.getElementById('epRow').innerHTML='<span style="color:var(--danger);font-size:12px;">Failed to load episodes</span>';
+  }
+}
+
+async function playEp(ep, btn) {
+  currentEp = ep;
+  document.querySelectorAll('.ep-btn').forEach(b=>b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('mProgress').style.display = 'none';
+  const { id } = currentItem;
+  const saved = await getSaved(id, 'tv', currentSeason, ep);
+  loadIframe(vkURL('tv', id, currentSeason, ep, saved));
+}
+
+async function onSeasonChange() {
+  const s = parseInt(document.getElementById('seasonSel').value);
+  await buildEpisodes(currentItem.id, s);
+}
+
+// ═══════════════════════════════════════════════════
+// IFRAME
+// ═══════════════════════════════════════════════════
+function loadIframe(src) {
+  currentPlayerURL = src;
+  document.getElementById('playerLoading').classList.remove('gone');
+  document.getElementById('loadTxt').textContent = 'Loading player…';
+  document.getElementById('playerFrame').src = src;
+  setTimeout(()=>document.getElementById('playerLoading').classList.add('gone'), 4000);
+}
+
+// ═══════════════════════════════════════════════════
+// FULLSCREEN
+// ═══════════════════════════════════════════════════
+function requestAutoFullscreen() {
+  setTimeout(()=>{
+    const el = document.getElementById('modalBox');
+    const fn = el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen;
+    if (fn) fn.call(el).catch(()=>{});
+  }, 700);
+}
+
+function toggleFullscreen() {
+  const el = document.getElementById('modalBox');
+  if (document.fullscreenElement||document.webkitFullscreenElement) {
+    (document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen).call(document).catch(()=>{});
+  } else {
+    const fn = el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen;
+    if (fn) fn.call(el).catch(()=>{});
+  }
+}
+
+function openInTab() { if (currentPlayerURL) window.open(currentPlayerURL, '_blank'); }
+
+function closeModal() {
+  flushProgress(); // Save any pending progress immediately
+  if (document.fullscreenElement||document.webkitFullscreenElement) {
+    (document.exitFullscreen||document.webkitExitFullscreen).call(document).catch(()=>{});
+  }
+  document.getElementById('modal').classList.remove('open');
+  document.getElementById('playerFrame').src = 'about:blank';
+  document.getElementById('playerLoading').classList.remove('gone');
+  document.body.style.overflow = '';
+  currentItem = null; currentPlayerURL = '';
+}
+
+// ═══════════════════════════════════════════════════
+// WATCHLIST / HISTORY PAGES
+// ═══════════════════════════════════════════════════
+async function showWatchlist() {
+  closeUserMenu();
+  if (!authUser) { openAuth('login'); return; }
+  showExtraPage('My Watchlist', 'Your saved movies & shows');
+  document.getElementById('extraContent').innerHTML = '<div class="spinner"></div>';
+  try {
+    const items = await apiFetch('/api/watchlist');
+    if (!items.length) {
+      document.getElementById('extraContent').innerHTML =
+        '<div class="empty"><div class="ico">🔖</div><p>Your watchlist is empty. Heart ♡ any movie or show to save it.</p></div>';
+      return;
+    }
+    // Render as a grid
+    document.getElementById('extraContent').innerHTML =
+      `<div class="grid">${items.map(i=>`
+        <div class="card" onclick="openPlayer(${i.tmdb_id},'${i.media_type}')">
+          ${i.media_type==='tv'?'<span class="card-badge">TV</span>':''}
+          ${i.poster?`<img class="card-poster" src="https://image.tmdb.org/t/p/w300${i.poster}" loading="lazy"/>`:'<div class="card-no-poster">🎬</div>'}
+          <div class="card-body">
+            <div class="card-title">${i.title}</div>
+            <div class="card-meta"><span>${i.year||''}</span><span class="card-stars">⭐ ${i.rating?Number(i.rating).toFixed(1):'—'}</span></div>
+          </div>
+        </div>`).join('')}</div>`;
+  } catch(e) { toast('Failed to load watchlist'); }
+}
+
+async function showHistory() {
+  closeUserMenu();
+  if (!authUser) { openAuth('login'); return; }
+  showExtraPage('Watch History', 'Your recently watched content');
+  document.getElementById('extraContent').innerHTML = '<div class="spinner"></div>';
+  try {
+    const items = await apiFetch('/api/history?limit=50');
+    if (!items.length) {
+      document.getElementById('extraContent').innerHTML =
+        '<div class="empty"><div class="ico">🕒</div><p>No watch history yet. Start watching something!</p></div>';
+      return;
+    }
+    document.getElementById('extraContent').innerHTML =
+      `<div class="history-list">${items.map(i=>`
+        <div class="history-item" onclick="openPlayer(${i.tmdb_id},'${i.media_type}')">
+          <img class="hi-poster" src="${i.poster?'https://image.tmdb.org/t/p/w92'+i.poster:''}" onerror="this.style.display='none'"/>
+          <div class="hi-info">
+            <div class="hi-title">${i.title}</div>
+            <div class="hi-sub">${i.media_type==='tv'?`S${i.season||1}E${i.episode||1} · `:''}${Math.round(i.progress||0)}% watched · ${fmt(i.timestamp_s||0)} / ${fmt(i.duration_s||0)}</div>
+            <div class="hi-progress"><div class="hi-progress-bar" style="width:${Math.min(i.progress||0,100)}%"></div></div>
+          </div>
+          <button class="hi-del" title="Remove" onclick="event.stopPropagation();deleteHistory(${i.id},this)">🗑</button>
+        </div>`).join('')}</div>`;
+  } catch(e) { toast('Failed to load history'); }
+}
+
+async function deleteHistory(id, btn) {
+  try {
+    await apiFetch(`/api/history/${id}`, { method:'DELETE' });
+    btn.closest('.history-item').remove();
+    toast('Removed from history');
+  } catch(_) { toast('Failed to remove'); }
+}
+
+function showExtraPage(title, sub) {
+  document.getElementById('extraTitle').textContent = title;
+  document.getElementById('extraSub').textContent   = sub;
+  document.getElementById('home-page').classList.add('hidden');
+  document.getElementById('search-page').classList.remove('open');
+  document.getElementById('extra-page').classList.add('open');
+}
+
+// ═══════════════════════════════════════════════════
+// SEARCH & BROWSE — infinite scroll, filters, pagination
+// ═══════════════════════════════════════════════════
+let searchPage      = 1;
+let searchTotalPages = 1;
+let searchQuery     = '';
+let browseLoading   = false;
+let genreMap        = {};   // id -> name for current type
+let activeFilters   = { type:'multi', genre:'', sort:'popularity.desc', year:'', rating:'' };
+
+const searchInput = document.getElementById('searchInput');
+searchInput.addEventListener('input', ()=>{
+  const q = searchInput.value.trim();
+  document.getElementById('sClear').style.display = q ? 'block' : 'none';
+  clearTimeout(searchTimer);
+  if (!q) { showHome(); return; }
+  searchTimer = setTimeout(()=>startSearch(q), 380);
+});
+
+// Populate year dropdown (current year down to 1900)
+function populateYearFilter() {
+  const sel = document.getElementById('fYear');
+  const now = new Date().getFullYear();
+  for (let y = now; y >= 1900; y--) {
+    const opt = document.createElement('option');
+    opt.value = y; opt.textContent = y;
+    sel.appendChild(opt);
+  }
+}
+
+// Load genres from TMDB for the selected type
+async function loadGenres(type) {
+  const path = type === 'tv' ? '/genre/tv/list' : '/genre/movie/list';
+  try {
+    const data = await tmdb(path);
+    const genres = data.genres || [];
+    genreMap = {};
+    genres.forEach(g => { genreMap[g.id] = g.name; });
+    const sel = document.getElementById('fGenre');
+    sel.innerHTML = '<option value="">Any Genre</option>' +
+      genres.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+  } catch(_) {}
+}
+
+function onFilterChange() {
+  activeFilters.type   = document.getElementById('fType').value;
+  activeFilters.genre  = document.getElementById('fGenre').value;
+  activeFilters.sort   = document.getElementById('fSort').value;
+  activeFilters.year   = document.getElementById('fYear').value;
+  activeFilters.rating = document.getElementById('fRating').value;
+
+  // Reload genres if type changed
+  if (activeFilters.type !== 'multi') loadGenres(activeFilters.type);
+
+  if (searchQuery) startSearch(searchQuery);
+  else startBrowse();
+}
+
+function resetFilters() {
+  document.getElementById('fType').value   = 'multi';
+  document.getElementById('fGenre').value  = '';
+  document.getElementById('fSort').value   = 'popularity.desc';
+  document.getElementById('fYear').value   = '';
+  document.getElementById('fRating').value = '';
+  activeFilters = { type:'multi', genre:'', sort:'popularity.desc', year:'', rating:'' };
+  if (searchQuery) startSearch(searchQuery);
+  else startBrowse();
+}
+
+// ── SEARCH (uses /search/multi or /search/movie or /search/tv) ──
+function startSearch(q) {
+  searchQuery   = q;
+  searchPage    = 1;
+  searchTotalPages = 1;
+  openSearchPage();
+  document.getElementById('searchHeading').textContent = `"${q}"`;
+  document.getElementById('searchCount').textContent   = 'Searching…';
+  document.getElementById('searchResults').innerHTML   = '<div class="spinner"></div>';
+  document.getElementById('loadMoreWrap').style.display = 'none';
+  fetchSearchPage(true);
+}
+
+async function fetchSearchPage(replace) {
+  if (browseLoading) return;
+  browseLoading = true;
+  const btn = document.getElementById('loadMoreBtn');
+  btn.disabled = true; btn.textContent = 'Loading…';
+
+  try {
+    const type = activeFilters.type;
+    const path = type === 'multi' ? '/search/multi'
+               : type === 'movie' ? '/search/movie'
+               : '/search/tv';
+    const params = { query: searchQuery, page: searchPage, include_adult: false };
+    const data = await tmdb(path, params);
+    searchTotalPages = data.total_pages || 1;
+    let results = data.results || [];
+    // For multi, filter to only movie/tv
+    if (type === 'multi') results = results.filter(r => r.media_type==='movie'||r.media_type==='tv');
+    // Normalise media_type for single-type searches
+    if (type !== 'multi') results = results.map(r => ({ ...r, media_type: type }));
+
+    const total = data.total_results || results.length;
+    if (replace) {
+      document.getElementById('searchCount').textContent =
+        total > 0 ? `${total.toLocaleString()} results` : 'No results found';
+      document.getElementById('searchResults').innerHTML = results.length
+        ? results.map(i => cardHTML(i, i.media_type)).join('')
+        : '<div class="empty"><div class="ico">🔍</div><p>Nothing found. Try different filters.</p></div>';
+    } else {
+      document.getElementById('searchResults').insertAdjacentHTML('beforeend',
+        results.map(i => cardHTML(i, i.media_type)).join(''));
+    }
+    updateLoadMore();
+  } catch(err) {
+    console.error('search error:', err);
+    if (replace) document.getElementById('searchResults').innerHTML =
+      '<div class="empty"><div class="ico">⚠️</div><p>Search failed. Try again.</p></div>';
+  } finally {
+    browseLoading = false;
+    btn.disabled = false; btn.textContent = 'Load More';
+  }
+}
+
+// ── BROWSE (uses /discover when no query) ──
+function startBrowse() {
+  searchQuery   = '';
+  searchPage    = 1;
+  searchTotalPages = 1;
+  openSearchPage();
+  const type = activeFilters.type === 'multi' ? 'movie' : activeFilters.type;
+  document.getElementById('searchHeading').textContent = type === 'tv' ? 'Browse TV Shows' : 'Browse Movies';
+  document.getElementById('searchCount').textContent   = 'Loading…';
+  document.getElementById('searchResults').innerHTML   = '<div class="spinner"></div>';
+  document.getElementById('loadMoreWrap').style.display = 'none';
+  fetchBrowsePage(true);
+}
+
+async function fetchBrowsePage(replace) {
+  if (browseLoading) return;
+  browseLoading = true;
+  const btn = document.getElementById('loadMoreBtn');
+  btn.disabled = true; btn.textContent = 'Loading…';
+
+  try {
+    const type = activeFilters.type === 'multi' ? 'movie' : activeFilters.type;
+    const params = { page: searchPage, sort_by: activeFilters.sort, 'vote_count.gte': 50 };
+    if (activeFilters.genre)  params['with_genres']    = activeFilters.genre;
+    if (activeFilters.rating) params['vote_average.gte'] = activeFilters.rating;
+    if (activeFilters.year) {
+      if (type === 'movie') params['primary_release_year'] = activeFilters.year;
+      else                  params['first_air_date_year']  = activeFilters.year;
+    }
+    const data = await tmdb(`/discover/${type}`, params);
+    searchTotalPages = Math.min(data.total_pages || 1, 500); // TMDB caps at 500
+    const results = (data.results || []).map(r => ({ ...r, media_type: type }));
+    const total = data.total_results || 0;
+
+    if (replace) {
+      document.getElementById('searchCount').textContent =
+        total > 0 ? `${total.toLocaleString()} titles available` : 'Nothing found';
+      document.getElementById('searchResults').innerHTML = results.length
+        ? results.map(i => cardHTML(i, i.media_type)).join('')
+        : '<div class="empty"><div class="ico">🎬</div><p>Nothing found. Try different filters.</p></div>';
+    } else {
+      document.getElementById('searchResults').insertAdjacentHTML('beforeend',
+        results.map(i => cardHTML(i, i.media_type)).join(''));
+    }
+    updateLoadMore();
+  } catch(err) {
+    console.error('browse error:', err);
+    if (replace) document.getElementById('searchResults').innerHTML =
+      '<div class="empty"><div class="ico">⚠️</div><p>Failed to load. Try again.</p></div>';
+  } finally {
+    browseLoading = false;
+    btn.disabled = false; btn.textContent = 'Load More';
+  }
+}
+
+function updateLoadMore() {
+  const wrap = document.getElementById('loadMoreWrap');
+  if (searchPage < searchTotalPages) {
+    wrap.style.display = 'block';
+    document.getElementById('loadMoreBtn').textContent =
+      `Load More  (page ${searchPage} of ${searchTotalPages.toLocaleString()})`;
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+function loadNextPage() {
+  searchPage++;
+  if (searchQuery) fetchSearchPage(false);
+  else fetchBrowsePage(false);
+}
+
+// Intersection Observer for auto-load-more on scroll
+const sentinel = document.getElementById('scrollSentinel');
+const autoLoader = new IntersectionObserver((entries) => {
+  if (entries[0].isIntersecting && !browseLoading && searchPage < searchTotalPages) {
+    loadNextPage();
+  }
+}, { rootMargin: '300px' });
+autoLoader.observe(sentinel);
+
+function clearSearch() {
+  searchInput.value='';
+  document.getElementById('sClear').style.display='none';
+  searchQuery = '';
+  showHome();
+}
+
+function openSearchPage() {
+  document.getElementById('home-page').classList.add('hidden');
+  document.getElementById('extra-page').classList.remove('open');
+  document.getElementById('search-page').classList.add('open');
+}
+
+// Open Browse page from nav (no query, just discover)
+function openBrowse(type) {
+  document.getElementById('fType').value = type || 'multi';
+  activeFilters.type = type || 'multi';
+  if (type && type !== 'multi') loadGenres(type);
+  startBrowse();
+}
+
+
+// ═══════════════════════════════════════════════════
+// DETAIL MODAL — info card with trailer, cast, crew
+// ═══════════════════════════════════════════════════
+let detailItem = null;
+let trailerKey = null;
+
+async function openDetail(id, type) {
+  // Reset
+  document.getElementById('detailTitle').textContent    = 'Loading…';
+  document.getElementById('detailTagline').textContent  = '';
+  document.getElementById('detailMeta').innerHTML       = '';
+  document.getElementById('detailGenres').innerHTML     = '';
+  document.getElementById('detailOverview').textContent = '';
+  document.getElementById('detailPoster').src           = '';
+  document.getElementById('detailBackdropImg').style.backgroundImage = '';
+  document.getElementById('trailerPlayBtn').style.display  = 'none';
+  document.getElementById('detailTrailerBtnSmall').style.display = 'none';
+  document.getElementById('detailTrailerFrame').style.display = 'none';
+  document.getElementById('trailerStopBtn').style.display  = 'none';
+  document.getElementById('detailCastSection').style.display = 'none';
+  document.getElementById('detailCast').innerHTML = '';
+  trailerKey = null;
+
+  document.getElementById('detailModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  try {
+    // Fetch full details + videos + credits in one request
+    const data = await tmdb(`/${type}/${id}`, { append_to_response: 'videos,credits', include_image_language: 'en,null' });
+    detailItem = { id, type, data };
+
+    const title    = data.title || data.name || '';
+    const year     = (data.release_date || data.first_air_date || '').slice(0,4);
+    const rating   = data.vote_average ? data.vote_average.toFixed(1) : '—';
+    const votes    = data.vote_count ? data.vote_count.toLocaleString() : '0';
+    const runtime  = data.runtime ? `${data.runtime}m` : data.episode_run_time?.[0] ? `${data.episode_run_time[0]}m/ep` : '';
+    const seasons  = data.number_of_seasons ? `${data.number_of_seasons} season${data.number_of_seasons>1?'s':''}` : '';
+    const status   = data.status || '';
+    const lang     = data.original_language ? data.original_language.toUpperCase() : '';
+    const genres   = (data.genres || []);
+    const overview = data.overview || 'No description available.';
+    const tagline  = data.tagline || '';
+
+    // Backdrop
+    if (data.backdrop_path) {
+      document.getElementById('detailBackdropImg').style.backgroundImage =
+        `url(https://image.tmdb.org/t/p/w1280${data.backdrop_path})`;
+    }
+
+    // Poster
+    document.getElementById('detailPoster').src = data.poster_path
+      ? `https://image.tmdb.org/t/p/w300${data.poster_path}` : '';
+
+    // Title + tagline
+    document.getElementById('detailTitle').textContent   = title;
+    document.getElementById('detailTagline').textContent = tagline;
+
+    // Meta pills
+    const pills = [
+      year ? `<span class="detail-meta-pill">${year}</span>` : '',
+      `<span class="detail-meta-pill gold">&#x2B50; ${rating} <span style="color:var(--muted);font-size:10px;">(${votes} votes)</span></span>`,
+      runtime ? `<span class="detail-meta-pill">${runtime}</span>` : '',
+      seasons ? `<span class="detail-meta-pill blue">${seasons}</span>` : '',
+      status  ? `<span class="detail-meta-pill">${status}</span>` : '',
+      lang    ? `<span class="detail-meta-pill">${lang}</span>` : '',
+    ].filter(Boolean);
+    document.getElementById('detailMeta').innerHTML = pills.join('');
+
+    // Genres
+    document.getElementById('detailGenres').innerHTML =
+      genres.map(g => `<span class="genre-tag">${g.name}</span>`).join('');
+
+    // Overview
+    document.getElementById('detailOverview').textContent = overview;
+
+    // Watch + Watchlist buttons
+    document.getElementById('detailWatchBtn').onclick = () => { closeDetail(); openPlayer(id, type); };
+    const wlKey = `${type}-${id}`;
+    const wlBtn = document.getElementById('detailWLBtn');
+    wlBtn.textContent = watchlistCache.has(wlKey) ? '&#x2665; In Watchlist' : '&#x1F516; Watchlist';
+    wlBtn.classList.toggle('wl-saved', watchlistCache.has(wlKey));
+
+    // Trailer
+    const videos = (data.videos?.results || []);
+    const trailer = videos.find(v => v.type === 'Trailer' && v.site === 'YouTube')
+                 || videos.find(v => v.site === 'YouTube');
+    if (trailer) {
+      trailerKey = trailer.key;
+      document.getElementById('trailerPlayBtn').style.display = 'flex';
+      document.getElementById('detailTrailerBtnSmall').style.display = '';
+    }
+
+    // Cast (top 12)
+    const cast = (data.credits?.cast || []).slice(0, 12);
+    if (cast.length) {
+      document.getElementById('detailCastSection').style.display = '';
+      document.getElementById('detailCast').innerHTML = cast.map(c => `
+        <div class="cast-card">
+          <img class="cast-avatar"
+            src="${c.profile_path ? 'https://image.tmdb.org/t/p/w92'+c.profile_path : ''}"
+            onerror="this.src=''" alt="${c.name}"/>
+          <div class="cast-name">${c.name}</div>
+          <div class="cast-char">${c.character||''}</div>
+        </div>`).join('');
+    }
+
+  } catch(err) {
+    console.error('openDetail error:', err);
+    document.getElementById('detailTitle').textContent   = 'Failed to load';
+    document.getElementById('detailOverview').textContent = 'Could not fetch details. Try again.';
+  }
+}
+
+function playTrailer() {
+  if (!trailerKey) return;
+  const frame = document.getElementById('detailTrailerFrame');
+  const img   = document.getElementById('detailBackdropImg');
+  const grad  = document.querySelector('.detail-backdrop-grad');
+  frame.src = `https://www.youtube.com/embed/${trailerKey}?autoplay=1&rel=0`;
+  frame.style.display = '';
+  img.style.opacity   = '0';
+  grad.style.opacity  = '0';
+  document.getElementById('trailerPlayBtn').style.display  = 'none';
+  document.getElementById('trailerStopBtn').style.display  = '';
+}
+
+function stopTrailer() {
+  const frame = document.getElementById('detailTrailerFrame');
+  const img   = document.getElementById('detailBackdropImg');
+  const grad  = document.querySelector('.detail-backdrop-grad');
+  frame.src = '';
+  frame.style.display = 'none';
+  img.style.opacity   = '';
+  grad.style.opacity  = '';
+  document.getElementById('trailerPlayBtn').style.display  = 'flex';
+  document.getElementById('trailerStopBtn').style.display  = 'none';
+}
+
+async function toggleDetailWL() {
+  if (!detailItem) return;
+  if (!authUser) { closeDetail(); openAuth('login'); return; }
+  const { id, type, data } = detailItem;
+  const title  = data.title || data.name || '';
+  const poster = data.poster_path || '';
+  const year   = (data.release_date || data.first_air_date || '').slice(0,4);
+  const rating = data.vote_average || 0;
+  await toggleWatchlist(id, type, title, poster, year, rating, null);
+  // Update button text
+  const wlKey = `${type}-${id}`;
+  const btn = document.getElementById('detailWLBtn');
+  btn.textContent = watchlistCache.has(wlKey) ? '&#x2665; In Watchlist' : '&#x1F516; Watchlist';
+  btn.classList.toggle('wl-saved', watchlistCache.has(wlKey));
+}
+
+function closeDetail() {
+  stopTrailer();
+  document.getElementById('detailModal').classList.remove('open');
+  document.body.style.overflow = '';
+  detailItem = null;
+}
+
+// ═══════════════════════════════════════════════════
+// TABS / NAV
+// ═══════════════════════════════════════════════════
+function setTab(type) {
+  activeTab = type;
+  document.getElementById('tabMovie').classList.toggle('active', type==='movie');
+  document.getElementById('tabTv').classList.toggle('active', type==='tv');
+  document.getElementById('tabBrowse').classList.remove('active');
+  showHome();
+  type==='tv' ? loadTVHome() : loadHome();
+}
+
+// Override openBrowse to also highlight Browse tab
+const _openBrowseOrig = openBrowse;
+function openBrowse(type) {
+  document.getElementById('tabMovie').classList.remove('active');
+  document.getElementById('tabTv').classList.remove('active');
+  document.getElementById('tabBrowse').classList.add('active');
+  _openBrowseOrig(type);
+}
+
+function showHome() {
+  document.getElementById('search-page').classList.remove('open');
+  document.getElementById('extra-page').classList.remove('open');
+  document.getElementById('home-page').classList.remove('hidden');
+}
+
+function goHome() {
+  clearSearch();
+  document.getElementById('tabBrowse').classList.remove('active');
+  if (activeTab !== 'movie') {
+    activeTab='movie';
+    document.getElementById('tabMovie').classList.add('active');
+    document.getElementById('tabTv').classList.remove('active');
+    loadHome();
+  } else {
+    document.getElementById('tabMovie').classList.add('active');
+  }
+  showHome();
+}
+
+// ═══════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════
+let toastT;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>t.classList.remove('show'), 3500);
+}
+
+// ═══════════════════════════════════════════════════
+// KEYBOARD / EVENTS
+// ═══════════════════════════════════════════════════
+document.addEventListener('keydown', e=>{
+  if (e.key==='Escape') {
+    if (document.getElementById('authModal').classList.contains('open')) closeAuth();
+    else if (document.getElementById('detailModal').classList.contains('open')) closeDetail();
+    else if (document.getElementById('modal').classList.contains('open')) closeModal();
+  }
+  if ((e.key==='f'||e.key==='F') && document.getElementById('modal').classList.contains('open')) toggleFullscreen();
+  if (e.key==='/'&&document.activeElement!==searchInput) { e.preventDefault(); searchInput.focus(); }
+});
+document.getElementById('modal').addEventListener('click', e=>{ if(e.target===document.getElementById('modal')) closeModal(); });
+document.getElementById('authModal').addEventListener('click', e=>{ if(e.target===document.getElementById('authModal')) closeAuth(); });
+document.getElementById('detailModal').addEventListener('click', e=>{ if(e.target===document.getElementById('detailModal')) closeDetail(); });
+[document.getElementById('loginEmail'), document.getElementById('loginPass')].forEach(el=>
+  el.addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); }));
+[document.getElementById('regUsername'), document.getElementById('regEmail'), document.getElementById('regPass')].forEach(el=>
+  el.addEventListener('keydown', e=>{ if(e.key==='Enter') doRegister(); }));
+
+// Save progress on page close
+window.addEventListener('beforeunload', ()=>{ if(pendingProgress) flushProgress(); });
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+(async ()=>{
+  populateYearFilter();
+  loadGenres('movie'); // preload movie genres
+  await initAuth();
+  loadHome();
+})();
+</script>
+</body>
+</html>
